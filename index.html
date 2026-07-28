@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sweetlax — Full Site Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #01132F;
+    --ink: #182A51;
+    --lime: #8DD001;
+    --lime-dim: #6ba300;
+    --paper: #ffffff;
+    --paper-off: #f5f6f8;
+    --text-dim: #5c6478;
+    --border: #e2e5eb;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Inter', sans-serif; background:var(--paper); color:var(--ink);
+    overflow-x:hidden; font-size:15px;
+  }
+  ::selection{ background:var(--lime); color:var(--navy); }
+  .display{ font-family:'Oswald', sans-serif; text-transform:uppercase; font-weight:700; letter-spacing:0.01em; }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* VERIFIED / LIVE STATUS BADGE - the recurring trust signal */
+  .verified-badge{
+    display:inline-flex; align-items:center; gap:6px; font-family:'Space Mono', monospace;
+    font-size:10.5px; letter-spacing:0.04em; color:var(--lime-dim); background:rgba(141,208,1,0.1);
+    padding:4px 10px; border-radius:20px; text-transform:uppercase; font-weight:700;
+  }
+  .verified-badge .dot{ width:6px; height:6px; border-radius:50%; background:var(--lime); flex-shrink:0; }
+  .verified-badge.stale{ color:#b45309; background:rgba(217,119,6,0.1); }
+  .verified-badge.stale .dot{ background:#d97706; }
+  .verified-badge.closed{ color:#6b7280; background:rgba(107,114,128,0.1); }
+  .verified-badge.closed .dot{ background:#6b7280; animation:none; }
+  .verified-badge .dot{ animation:blink 2s infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  /* NAV */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,48px);
+  }
+  .logo-block{ display:flex; align-items:center; gap:8px; }
+  .logo-mark{ width:30px; height:30px; background:var(--navy); border-radius:5px; display:flex; align-items:center; justify-content:center; }
+  .logo-mark span{ color:var(--lime); font-family:'Oswald', sans-serif; font-weight:700; font-size:14px; }
+  .logo-text{ font-family:'Oswald', sans-serif; font-weight:700; font-size:17px; color:var(--navy); text-transform:uppercase; }
+  nav{ display:flex; gap:clamp(10px,2vw,26px); align-items:center; }
+  nav button{
+    background:none; border:none; font-family:'Inter', sans-serif; font-weight:600; font-size:12.5px;
+    letter-spacing:0.03em; text-transform:uppercase; color:var(--text-dim); cursor:pointer; padding:8px 2px;
+    position:relative; white-space:nowrap;
+  }
+  nav button.active{ color:var(--navy); }
+  nav button.active::after{ content:''; position:absolute; bottom:-2px; left:0; right:0; height:2px; background:var(--lime); }
+  nav button:hover{ color:var(--navy); }
+  .nav-cta{
+    background:var(--navy); color:#fff !important; padding:10px 18px !important; border-radius:4px;
+    font-weight:700 !important; opacity:1 !important;
+  }
+  .nav-cta:hover{ background:var(--ink); }
+  .mobile-toggle{ display:none; background:none; border:none; font-size:22px; cursor:pointer; color:var(--navy); }
+  @media (max-width:980px){ nav.desktop-nav{ display:none; } .mobile-toggle{ display:block; } }
+
+  main{ padding-top:66px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation:fadeIn 0.35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  section{ padding:clamp(44px,7vw,96px) clamp(20px,4vw,48px); }
+  .section-dark{ background:var(--navy); color:#fff; }
+  .section-off{ background:var(--paper-off); }
+
+  .tag{
+    font-family:'Space Mono', monospace; font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--lime); margin-bottom:14px; display:inline-block; font-weight:700;
+  }
+  .section-dark .tag{ color:var(--lime); }
+  .section-head{ max-width:70ch; margin-bottom:36px; }
+  .section-title{ font-size:clamp(24px,3.6vw,42px); line-height:1.05; }
+  .section-desc{ margin-top:12px; color:var(--text-dim); font-size:14.5px; max-width:60ch; line-height:1.65; }
+  .section-dark .section-desc{ color:rgba(255,255,255,0.65); }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:14px 26px; font-family:'Inter', sans-serif;
+    font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:0.04em; border-radius:4px;
+    cursor:pointer; border:none; text-decoration:none;
+  }
+  .btn-lime{ background:var(--lime); color:var(--navy); }
+  .btn-lime:hover{ background:var(--lime-dim); }
+  .btn-outline-light{ background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.4); }
+  .btn-outline-light:hover{ background:rgba(255,255,255,0.1); }
+  .btn-outline-dark{ background:transparent; color:var(--navy); border:1px solid var(--border); }
+  .btn-outline-dark:hover{ background:var(--paper-off); }
+
+  /* HERO */
+  .hero{ min-height:82vh; display:flex; flex-direction:column; justify-content:flex-end; position:relative; padding-top:110px; padding-bottom:60px; overflow:hidden; }
+  .hero-photo{
+    position:absolute; inset:0; z-index:0;
+    background: radial-gradient(ellipse at 20% 10%, rgba(141,208,1,0.12) 0%, transparent 50%), linear-gradient(160deg, #0a1a3a 0%, #01132F 65%);
+  }
+  .hero-photo::after{
+    content:'Event Photography Placeholder'; position:absolute; bottom:18px; right:22px; font-family:'Space Mono', monospace;
+    font-size:10px; color:rgba(255,255,255,0.25); letter-spacing:0.08em; text-transform:uppercase;
+  }
+  .hero-inner{ position:relative; z-index:1; max-width:1100px; }
+  .hero h1{ font-size:clamp(38px,7.5vw,92px); line-height:0.95; }
+  .hero-sub{ margin-top:20px; max-width:56ch; font-size:clamp(14.5px,1.4vw,17px); color:rgba(255,255,255,0.7); line-height:1.65; }
+  .hero-actions{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+
+  /* PATHWAY component */
+  .pathway{ display:flex; align-items:center; margin-top:16px; }
+  .pathway-step{ display:flex; flex-direction:column; align-items:center; text-align:center; flex:1; position:relative; }
+  .pathway-step .node{ width:16px; height:16px; border-radius:50%; background:var(--paper-off); border:3px solid var(--border); z-index:2; }
+  .pathway-step.done .node{ background:var(--lime); border-color:var(--lime); }
+  .pathway-step .lbl{ margin-top:10px; font-family:'Space Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); }
+  .pathway-step.done .lbl{ color:var(--navy); font-weight:700; }
+  .pathway-line{ position:absolute; top:8px; left:50%; right:-50%; height:2px; background:var(--border); z-index:1; }
+  .pathway-step.done .pathway-line{ background:var(--lime); }
+  .pathway-step:last-child .pathway-line{ display:none; }
+  .section-dark .pathway-step .node{ background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); }
+  .section-dark .pathway-step .lbl{ color:rgba(255,255,255,0.5); }
+  .section-dark .pathway-line{ background:rgba(255,255,255,0.15); }
+
+  /* PROOF STRIP */
+  .stat-row{ display:flex; gap:clamp(24px,5vw,60px); flex-wrap:wrap; margin-top:44px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.15); }
+  .stat-row .num{ font-family:'Oswald', sans-serif; font-weight:700; font-size:clamp(22px,2.8vw,32px); color:var(--lime); }
+  .stat-row .lbl{ font-size:11px; color:rgba(255,255,255,0.55); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px; font-family:'Space Mono', monospace; }
+
+  /* LOCATIONS GRID */
+  .region-group{ margin-bottom:40px; }
+  .region-label{ font-family:'Oswald', sans-serif; font-weight:700; text-transform:uppercase; font-size:13px; color:var(--text-dim); letter-spacing:0.04em; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  .loc-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .loc-card{
+    display:flex; align-items:center; gap:14px; padding:16px; border:1px solid var(--border); border-radius:8px;
+    cursor:pointer; transition:all 0.2s ease; background:#fff;
+  }
+  .loc-card:hover{ border-color:var(--accent, var(--lime)); box-shadow:0 4px 16px rgba(0,0,0,0.06); transform:translateY(-2px); }
+  .loc-shield{ width:44px; height:44px; border-radius:8px; flex-shrink:0; background:var(--accent, var(--navy));
+    display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Oswald', sans-serif; font-weight:700; font-size:12px; }
+  .loc-name{ font-family:'Oswald', sans-serif; font-weight:600; font-size:14.5px; text-transform:uppercase; color:var(--navy); }
+  .loc-sub{ font-size:11.5px; color:var(--text-dim); margin-top:2px; }
+
+  /* PROGRAM HUB */
+  .program-hero{ background:var(--accent-dark, var(--navy)); color:#fff; }
+  .program-hero .tag{ color:var(--accent-light, var(--lime)); }
+
+  .pathway-timeline{ background:#fff; border:1px solid var(--border); border-radius:10px; padding:clamp(20px,4vw,32px); margin-top:8px; }
+  .year-strip{ display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; }
+  .year-chip{
+    flex-shrink:0; padding:10px 18px; border-radius:20px; border:1px solid var(--border); background:#fff;
+    font-family:'Space Mono', monospace; font-size:13px; font-weight:700; color:var(--text-dim); cursor:pointer;
+    transition:all 0.2s ease;
+  }
+  .year-chip.active{ background:var(--accent, var(--navy)); color:#fff; border-color:var(--accent, var(--navy)); }
+  .year-chip:hover:not(.active){ border-color:var(--accent, var(--navy)); color:var(--navy); }
+
+  .team-detail{ margin-top:28px; padding-top:28px; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:760px){ .team-detail{ grid-template-columns:1fr; } }
+  .detail-block h4{ font-family:'Oswald', sans-serif; font-size:13px; text-transform:uppercase; color:var(--text-dim); letter-spacing:0.04em; margin-bottom:10px; }
+  .coach-row{ display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid var(--border); font-size:13.5px; }
+  .coach-row:first-of-type{ border-top:none; }
+  .event-row{ padding:12px 0; border-top:1px solid var(--border); }
+  .event-row:first-of-type{ border-top:none; }
+  .event-row .name{ font-weight:600; font-size:13.5px; }
+  .event-row .meta{ font-size:12px; color:var(--text-dim); margin-top:3px; }
+
+  .director-card{ display:flex; gap:16px; align-items:center; background:var(--paper-off); border-radius:10px; padding:20px; margin-top:24px; }
+  .director-photo{ width:64px; height:64px; border-radius:8px; background:linear-gradient(135deg, var(--accent, var(--lime)), var(--navy)); flex-shrink:0; }
+  .director-card h4{ font-family:'Oswald', sans-serif; font-size:15px; text-transform:uppercase; }
+  .director-card .role{ font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+  .director-card .contact{ font-size:12.5px; color:var(--accent-dark, var(--navy)); margin-top:6px; font-weight:600; }
+
+  /* COMMITS */
+  .filter-panel{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .filter-select{
+    padding:9px 14px; border:1px solid var(--border); border-radius:6px; background:#fff; font-family:'Inter', sans-serif;
+    font-size:13px; color:var(--ink); font-weight:600;
+  }
+  .view-toggle{ display:flex; gap:4px; margin-left:auto; }
+  .view-toggle button{
+    padding:9px 14px; border:1px solid var(--border); background:#fff; font-size:12px; font-weight:700; cursor:pointer;
+    text-transform:uppercase; letter-spacing:0.03em; color:var(--text-dim);
+  }
+  .view-toggle button:first-child{ border-radius:6px 0 0 6px; }
+  .view-toggle button:last-child{ border-radius:0 6px 6px 0; }
+  .view-toggle button.active{ background:var(--navy); color:#fff; border-color:var(--navy); }
+
+  .commit-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin-top:24px; }
+  .commit-card{ border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#fff; transition:box-shadow 0.2s ease; }
+  .commit-card:hover{ box-shadow:0 6px 20px rgba(0,0,0,0.07); }
+  .commit-photo{
+    aspect-ratio:1/1; background:linear-gradient(135deg, var(--card-accent, var(--lime)) 0%, var(--navy) 100%);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Oswald', sans-serif; font-weight:700; font-size:28px;
+  }
+  .commit-info{ padding:14px 16px; }
+  .commit-info .cname{ font-family:'Oswald', sans-serif; font-weight:600; font-size:15px; text-transform:uppercase; }
+  .commit-info .school{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .commit-info .meta{ font-size:11px; color:var(--text-dim); margin-top:8px; font-family:'Space Mono', monospace; }
+  .commit-info .vb{ margin-top:10px; }
+
+  .commit-table{ width:100%; border-collapse:collapse; margin-top:24px; font-size:13.5px; }
+  .commit-table th{ text-align:left; padding:10px 12px; font-family:'Space Mono', monospace; font-size:10.5px; text-transform:uppercase; color:var(--text-dim); border-bottom:2px solid var(--border); letter-spacing:0.04em; }
+  .commit-table td{ padding:11px 12px; border-bottom:1px solid var(--border); }
+  .commit-table tr:hover{ background:var(--paper-off); }
+
+  /* RECRUITING PATHWAY DETAIL */
+  .pillar-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:36px; }
+  @media (max-width:820px){ .pillar-grid{ grid-template-columns:1fr; } }
+  .pillar{ padding:24px; border:1px solid var(--border); border-radius:10px; }
+  .pillar .num{ font-family:'Space Mono', monospace; font-size:11px; color:var(--lime-dim); font-weight:700; }
+  .pillar h4{ font-family:'Oswald', sans-serif; font-size:17px; text-transform:uppercase; margin:10px 0 8px; }
+  .pillar p{ font-size:13.5px; color:var(--text-dim); line-height:1.6; }
+
+  /* FAQ */
+  .faq-item{ border-bottom:1px solid var(--border); padding:18px 0; cursor:pointer; }
+  .faq-q{ display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14.5px; }
+  .faq-q .icon{ color:var(--lime-dim); font-size:18px; transition:transform 0.2s ease; }
+  .faq-item.open .icon{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height 0.3s ease; font-size:13.5px; color:var(--text-dim); line-height:1.65; }
+  .faq-item.open .faq-a{ max-height:200px; margin-top:12px; }
+
+  /* CONTACT */
+  .contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:44px; }
+  @media (max-width:780px){ .contact-grid{ grid-template-columns:1fr; } }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em; }
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--border); border-radius:6px; font-family:'Inter', sans-serif; font-size:14px;
+  }
+  .field textarea{ min-height:90px; resize:vertical; }
+  .info-block{ background:var(--paper-off); border-radius:10px; padding:24px; }
+  .info-block .k{ font-family:'Space Mono', monospace; font-size:10.5px; text-transform:uppercase; color:var(--text-dim); letter-spacing:0.05em; margin-bottom:4px; }
+  .info-block .v{ font-weight:600; margin-bottom:18px; }
+
+  /* FLOATING CTA */
+  .floating-cta{
+    position:fixed; bottom:22px; right:22px; z-index:90; background:var(--lime); color:var(--navy); border:none;
+    border-radius:30px; padding:14px 22px; font-family:'Inter', sans-serif; font-weight:700; font-size:13px;
+    cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.18); transition:all 0.25s ease;
+  }
+  .floating-cta:hover{ background:var(--lime-dim); transform:translateY(-2px); }
+
+  footer{
+    border-top:1px solid var(--border); padding:28px clamp(20px,4vw,48px); display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:12px; font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em;
+    font-family:'Space Mono', monospace;
+  }
+  .note-banner{ background:var(--lime); color:var(--navy); text-align:center; padding:9px 16px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+</style>
+</head>
+<body>
+
+<div class="note-banner">Concept demo — real research-informed structure, placeholder photography &amp; sample data throughout</div>
+
+<header>
+  <div class="logo-block">
+    <div class="logo-mark"><span>S</span></div>
+    <div class="logo-text">Sweetlax</div>
+  </div>
+  <nav class="desktop-nav">
+    <button data-page="home" class="active">Home</button>
+    <button data-page="locations">Locations</button>
+    <button data-page="program">Program Hub</button>
+    <button data-page="commits">Commits</button>
+    <button data-page="recruiting">Recruiting</button>
+    <button data-page="faq">Parent FAQ</button>
+    <button data-page="contact" class="nav-cta">Request Evaluation</button>
+  </nav>
+  <button class="mobile-toggle">☰</button>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <section class="hero section-dark">
+      <div class="hero-photo"></div>
+      <div class="hero-inner">
+        <span class="verified-badge" style="margin-bottom:18px;"><span class="dot"></span>Tryout info verified Jul 24, 2026</span>
+        <h1 class="display">Be the best.<br>Prove the pathway.</h1>
+        <p class="hero-sub">
+          Sweetlax develops complete players from youth club to Division I, II, and III commitments,
+          across nine programs in New York, Florida, Colorado, and the Carolinas.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-lime" onclick="goTo('locations')">Find Your Location</button>
+          <button class="btn btn-outline-light" onclick="goTo('recruiting')">The Recruiting Pathway</button>
+        </div>
+        <div class="stat-row">
+          <div><span class="num mono">9</span><span class="lbl">Programs, 6 states</span></div>
+          <div><span class="num mono">100+</span><span class="lbl">Colleges reached by alumni</span></div>
+          <div><span class="num mono">2027–35</span><span class="lbl">Active graduation years</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="tag">The Sweetlax Pathway</span>
+        <h2 class="section-title display">One pathway, year by year</h2>
+        <p class="section-desc">Regional development, State-level competition, National opportunity, and College placement, the same pathway every Sweetlax family follows.</p>
+      </div>
+      <div class="pathway">
+        <div class="pathway-step done"><div class="pathway-line"></div><div class="node"></div><div class="lbl">Regional</div></div>
+        <div class="pathway-step done"><div class="pathway-line"></div><div class="node"></div><div class="lbl">State</div></div>
+        <div class="pathway-step"><div class="pathway-line"></div><div class="node"></div><div class="lbl">National</div></div>
+        <div class="pathway-step"><div class="node"></div><div class="lbl">College</div></div>
+      </div>
+    </section>
+
+    <section class="section-off">
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Live Right Now</span>
+        <h2 class="section-title display">Program status, updated</h2>
+        <p class="section-desc">Every tryout and event on this site is dated and verified, no stale listings, no expired links.</p>
+      </div>
+      <div class="loc-grid">
+        <div class="loc-card" onclick="goTo('program')">
+          <div class="loc-shield" style="--accent:#2f6b3a;">SU</div>
+          <div><div class="loc-name">Sweetlax Upstate</div><div class="loc-sub"><span class="verified-badge"><span class="dot"></span>Open · Verified Jul 24</span></div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-shield" style="--accent:#2f8f8a;">SF</div>
+          <div><div class="loc-name">Sweetlax Florida</div><div class="loc-sub"><span class="verified-badge closed"><span class="dot"></span>Closed · Verified Jul 20</span></div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-shield" style="--accent:#5b3a8e;">SC</div>
+          <div><div class="loc-name">Sweetlax Colorado</div><div class="loc-sub"><span class="verified-badge"><span class="dot"></span>Open · Verified Jul 22</span></div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-shield" style="--accent:#4a90c2;">CA</div>
+          <div><div class="loc-name">Sweetlax Carolina</div><div class="loc-sub"><span class="verified-badge stale"><span class="dot"></span>Review needed</span></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LOCATIONS -->
+  <div class="page" id="page-locations">
+    <section>
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">All Programs</span>
+        <h2 class="section-title display">Find your location</h2>
+        <p class="section-desc">Nine programs, each with its own identity, coaching staff, and pathway into the Sweetlax system.</p>
+      </div>
+
+      <div class="region-group">
+        <div class="region-label">New York</div>
+        <div class="loc-grid">
+          <div class="loc-card" onclick="goTo('program')"><div class="loc-shield" style="--accent:#2f6b3a;">SU</div><div><div class="loc-name">Sweetlax Upstate</div><div class="loc-sub">Rochester / Syracuse / Buffalo</div></div></div>
+        </div>
+      </div>
+
+      <div class="region-group">
+        <div class="region-label">Florida</div>
+        <div class="loc-grid">
+          <div class="loc-card"><div class="loc-shield" style="--accent:#2f8f8a;">SF</div><div><div class="loc-name">Sweetlax Florida</div><div class="loc-sub">Statewide program</div></div></div>
+        </div>
+      </div>
+
+      <div class="region-group">
+        <div class="region-label">Colorado</div>
+        <div class="loc-grid">
+          <div class="loc-card"><div class="loc-shield" style="--accent:#5b3a8e;">SC</div><div><div class="loc-name">Sweetlax Colorado</div><div class="loc-sub">Statewide program</div></div></div>
+        </div>
+      </div>
+
+      <div class="region-group">
+        <div class="region-label">Carolina / Georgia</div>
+        <div class="loc-grid">
+          <div class="loc-card"><div class="loc-shield" style="--accent:#4a90c2;">CA</div><div><div class="loc-name">Sweetlax Carolina</div><div class="loc-sub">Flagship regional program</div></div></div>
+          <div class="loc-card"><div class="loc-shield" style="--accent:#2e7d8c;">CL</div><div><div class="loc-name">Charleston Loggerheads</div><div class="loc-sub">Affiliate program</div></div></div>
+          <div class="loc-card"><div class="loc-shield" style="--accent:#3f6fae;">SH</div><div><div class="loc-name">Savannah Hawksbills</div><div class="loc-sub">Affiliate program</div></div></div>
+          <div class="loc-card"><div class="loc-shield" style="--accent:#c9a227;">TE</div><div><div class="loc-name">Triad Elite Sweetlax</div><div class="loc-sub">Affiliate program</div></div></div>
+        </div>
+      </div>
+
+      <div class="region-group" style="margin-bottom:0;">
+        <div class="region-label">National Select</div>
+        <div class="loc-grid">
+          <div class="loc-card"><div class="loc-shield" style="--accent:#0f1f3d;">NV</div><div><div class="loc-name">Sweetlax Navy</div><div class="loc-sub">National select team</div></div></div>
+          <div class="loc-card"><div class="loc-shield" style="--accent:#8a8f98;">SV</div><div><div class="loc-name">Sweetlax Silver</div><div class="loc-sub">National select team</div></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PROGRAM HUB (Upstate worked example) -->
+  <div class="page" id="page-program">
+    <section class="program-hero section-dark" style="--accent-dark:#123321; padding-bottom:60px;">
+      <span class="tag" style="color:#8fd98f;">Program Hub · New York</span>
+      <h1 class="display" style="font-size:clamp(30px,5.5vw,58px);">Sweetlax Upstate</h1>
+      <p class="hero-sub" style="margin-top:12px;">Serving the Rochester, Syracuse, and Buffalo regions. Director: Brad Gillies.</p>
+      <div class="hero-actions" style="margin-top:24px;">
+        <span class="verified-badge"><span class="dot"></span>Tryouts Open · Verified Jul 24, 2026</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Select Your Graduation Year</span>
+        <h2 class="section-title display">The Upstate pathway</h2>
+      </div>
+      <div class="pathway-timeline">
+        <div class="year-strip" id="yearStrip"></div>
+        <div class="team-detail" id="teamDetail"></div>
+
+        <div class="director-card">
+          <div class="director-photo" style="--accent:#2f6b3a;"></div>
+          <div>
+            <h4>Brad Gillies</h4>
+            <div class="role">Club Director, Sweetlax Upstate</div>
+            <div class="contact">brad@sweetlaxlacrosse.com &nbsp;·&nbsp; (585) 820-7950</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-off">
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Current Opportunity</span>
+        <h2 class="section-title display">Fall 2026 &amp; Summer 2027 Tryouts</h2>
+      </div>
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:clamp(20px,4vw,32px); max-width:640px;">
+        <span class="verified-badge"><span class="dot"></span>Verified Jul 24, 2026</span>
+        <div class="team-detail" style="grid-template-columns:1fr; margin-top:16px;">
+          <div class="detail-block">
+            <h4>Location</h4>
+            <p style="font-size:14px;">Rochester, New York — exact venue confirmed upon registration</p>
+          </div>
+          <div class="detail-block">
+            <h4>Upcoming Dates</h4>
+            <div class="event-row"><div class="name">Class of 2031 &amp; 2029</div><div class="meta">Details confirmed at registration</div></div>
+            <div class="event-row"><div class="name">Class of 2032 &amp; 2030</div><div class="meta">Details confirmed at registration</div></div>
+          </div>
+        </div>
+        <button class="btn btn-lime" style="margin-top:20px; width:100%; justify-content:center;">Register via LeagueApps</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- COMMITS -->
+  <div class="page" id="page-commits">
+    <section>
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Recruiting Proof</span>
+        <h2 class="section-title display">Verified commitments</h2>
+        <p class="section-desc">Every commitment shown here is dated and verified. Filter by class, location, position, or division.</p>
+      </div>
+      <div class="filter-panel">
+        <select class="filter-select" id="fYear"><option>All Class Years</option></select>
+        <select class="filter-select" id="fLoc"><option>All Locations</option></select>
+        <select class="filter-select" id="fPos"><option>All Positions</option></select>
+        <select class="filter-select" id="fDiv"><option>All Divisions</option><option>D1</option><option>D2</option><option>D3</option></select>
+        <div class="view-toggle">
+          <button class="active" id="gridViewBtn" onclick="setView('grid')">Grid</button>
+          <button id="tableViewBtn" onclick="setView('table')">Table</button>
+        </div>
+      </div>
+      <div class="commit-grid" id="commitGrid"></div>
+      <table class="commit-table" id="commitTable" style="display:none;">
+        <thead><tr><th>Player</th><th>Location</th><th>Position</th><th>Class</th><th>College</th><th>Division</th><th>Verified</th></tr></thead>
+        <tbody id="commitTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- RECRUITING -->
+  <div class="page" id="page-recruiting">
+    <section class="section-dark">
+      <span class="tag">The Recruiting Pathway</span>
+      <h1 class="display" style="font-size:clamp(28px,5vw,52px);">Find the right college fit.</h1>
+      <p class="hero-sub" style="margin-top:14px;">Led by Kevin Martin, Director of Recruiting. A defined process, not a vague promise.</p>
+    </section>
+    <section>
+      <div class="pillar-grid">
+        <div class="pillar"><div class="num">01</div><h4>Discovery</h4><p>Transcript review and interest discovery to understand academic and athletic fit from the start.</p></div>
+        <div class="pillar"><div class="num">02</div><h4>Consultation</h4><p>One-on-one consultation mapping realistic college targets by level and program.</p></div>
+        <div class="pillar"><div class="num">03</div><h4>Exposure</h4><p>College-coach networking, webinars, and Future Phenoms combines for direct visibility.</p></div>
+      </div>
+      <div style="margin-top:36px; padding:20px 24px; background:var(--paper-off); border-radius:10px; font-size:13.5px; color:var(--text-dim); max-width:70ch;">
+        <strong style="color:var(--ink);">A note on outcomes:</strong> Sweetlax does not guarantee college placement, scholarships, or rankings. Every commitment shown on this site is independently verified and dated, not a projection.
+      </div>
+    </section>
+  </div>
+
+  <!-- FAQ -->
+  <div class="page" id="page-faq">
+    <section>
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Parent Resources</span>
+        <h2 class="section-title display">Frequently asked questions</h2>
+      </div>
+      <div id="faqList"></div>
+    </section>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="page" id="page-contact">
+    <section>
+      <div class="section-head">
+        <span class="tag" style="color:var(--lime-dim);">Get In Touch</span>
+        <h2 class="section-title display">Request an evaluation</h2>
+      </div>
+      <div class="contact-grid">
+        <div>
+          <div class="field"><label>Player full name</label><input type="text" placeholder="Jamie Rivera"></div>
+          <div class="field"><label>Parent/guardian email</label><input type="email" placeholder="you@email.com"></div>
+          <div class="field"><label>Graduation year</label><select><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option></select></div>
+          <div class="field"><label>Program of interest</label><select><option>Sweetlax Upstate</option><option>Sweetlax Florida</option><option>Sweetlax Colorado</option><option>Sweetlax Carolina</option></select></div>
+          <div class="field"><label>Message</label><textarea placeholder="Questions about tryouts, schedule, etc."></textarea></div>
+          <button class="btn btn-lime">Submit Request</button>
+        </div>
+        <div class="info-block">
+          <div class="k">General Contact</div><div class="v">info@sweetlaxlacrosse.com</div>
+          <div class="k">Upstate Director</div><div class="v">Brad Gillies · brad@sweetlaxlacrosse.com · (585) 820-7950</div>
+          <div class="k">Recruiting Director</div><div class="v">Kevin Martin</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<button class="floating-cta" id="floatCta" onclick="goTo('contact')">Request Evaluation</button>
+
+<footer>
+  <span>SWEETLAX © 2026</span>
+  <span>9 PROGRAMS · 6 STATES</span>
+  <span>CONCEPT BUILD — NOT LIVE</span>
+</footer>
+
+<script>
+  // Graduation year + team data (Upstate example)
+  const years = [
+    { y:2027, coaches:['Eric Goodberlet','Cory Holbrough','Dennis Costanza'], status:'Schedule coming soon' },
+    { y:2028, coaches:['Kevin Kiley','Jasson Jobson','Lelan Rogers'], status:'Schedule coming soon' },
+    { y:2029, coaches:['Dennis Costanza','Tommy Costanza'], status:'Schedule coming soon' },
+    { y:2030, coaches:['Shawn Nally','Jack Callahan'], status:'Schedule coming soon' },
+    { y:2031, coaches:['Taylor Jensen','Brad Gillies'], status:'Schedule coming soon' },
+    { y:2032, coaches:['Ryland Rees','Zach Ettinghausen'], status:'Schedule coming soon' },
+    { y:2033, coaches:['Eric Carlsen','Cam Yost'], status:'Schedule coming soon' },
+    { y:2034, coaches:['Frank Galusha','Josh Herendeen'], status:'Schedule coming soon' },
+    { y:2035, coaches:['Coach TBD'], status:'Coach assignment pending' },
+  ];
+
+  function renderYearStrip(){
+    document.getElementById('yearStrip').innerHTML = years.map((t,i) =>
+      `<button class="year-chip ${i===0?'active':''}" data-y="${t.y}">${t.y}</button>`
+    ).join('');
+    document.querySelectorAll('.year-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.year-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderTeamDetail(parseInt(chip.dataset.y));
+      });
+    });
+  }
+
+  function renderTeamDetail(y){
+    const team = years.find(t => t.y === y);
+    document.getElementById('teamDetail').innerHTML = `
+      <div class="detail-block">
+        <h4>Coaching Staff — Class of ${team.y}</h4>
+        ${team.coaches.map(c => `<div class="coach-row"><span>${c}</span><span style="color:var(--text-dim); font-size:12px;">Sweetlax Upstate</span></div>`).join('')}
+      </div>
+      <div class="detail-block">
+        <h4>Schedule Status</h4>
+        <span class="verified-badge stale"><span class="dot"></span>${team.status}</span>
+        <p style="margin-top:12px; font-size:13px; color:var(--text-dim);">[CLIENT TO CONFIRM: upcoming events for Class of ${team.y}]</p>
+      </div>`;
+  }
+
+  renderYearStrip();
+  renderTeamDetail(2027);
+
+  // Commits data
+  const locations = ['Upstate','Florida','Colorado','Carolina'];
+  const positions = ['Attack','Midfield','Defense','Goalie'];
+  const commits = [
+    { name:'Jordan Wells', loc:'Upstate', pos:'Attack', year:2027, college:'Syracuse University', div:'D1' },
+    { name:'Mason Brooks', loc:'Florida', pos:'Midfield', year:2026, college:'University of Florida', div:'D1' },
+    { name:'Tyler Cross', loc:'Carolina', pos:'Defense', year:2027, college:'UNC Chapel Hill', div:'D1' },
+    { name:'Cameron Reed', loc:'Upstate', pos:'Attack', year:2028, college:'Cornell University', div:'D1' },
+    { name:'Ethan Doyle', loc:'Colorado', pos:'Goalie', year:2026, college:'Denver University', div:'D1' },
+    { name:'Blake Sanders', loc:'Florida', pos:'Midfield', year:2027, college:'Roanoke College', div:'D3' },
+    { name:'Owen Reilly', loc:'Carolina', pos:'Attack', year:2028, college:'Salisbury University', div:'D3' },
+    { name:'Nolan Price', loc:'Upstate', pos:'Defense', year:2026, college:'Limestone University', div:'D2' },
+  ];
+  const locColors = { Upstate:'#2f6b3a', Florida:'#2f8f8a', Colorado:'#5b3a8e', Carolina:'#4a90c2' };
+
+  document.getElementById('fYear').innerHTML += [...new Set(commits.map(c=>c.year))].sort().map(y=>`<option>${y}</option>`).join('');
+  document.getElementById('fLoc').innerHTML += locations.map(l=>`<option>${l}</option>`).join('');
+  document.getElementById('fPos').innerHTML += positions.map(p=>`<option>${p}</option>`).join('');
+
+  function initials(name){ return name.split(' ').map(n=>n[0]).join(''); }
+
+  function renderCommits(list){
+    document.getElementById('commitGrid').innerHTML = list.map(c => `
+      <div class="commit-card">
+        <div class="commit-photo" style="--card-accent:${locColors[c.loc]}">${initials(c.name)}</div>
+        <div class="commit-info">
+          <div class="cname">${c.name}</div>
+          <div class="school">${c.college}</div>
+          <div class="meta">${c.loc} · ${c.pos} · Class of ${c.year} · ${c.div}</div>
+          <span class="verified-badge vb"><span class="dot"></span>Verified Jul 24</span>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('commitTableBody').innerHTML = list.map(c => `
+      <tr><td>${c.name}</td><td>${c.loc}</td><td>${c.pos}</td><td>${c.year}</td><td>${c.college}</td><td>${c.div}</td><td><span class="verified-badge"><span class="dot"></span>Jul 24</span></td></tr>
+    `).join('');
+  }
+  renderCommits(commits);
+
+  function applyFilters(){
+    const y = document.getElementById('fYear').value;
+    const l = document.getElementById('fLoc').value;
+    const p = document.getElementById('fPos').value;
+    const d = document.getElementById('fDiv').value;
+    const filtered = commits.filter(c =>
+      (y==='All Class Years'||c.year==y) &&
+      (l==='All Locations'||c.loc===l) &&
+      (p==='All Positions'||c.pos===p) &&
+      (d==='All Divisions'||c.div===d)
+    );
+    renderCommits(filtered);
+  }
+  ['fYear','fLoc','fPos','fDiv'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+
+  function setView(mode){
+    document.getElementById('gridViewBtn').classList.toggle('active', mode==='grid');
+    document.getElementById('tableViewBtn').classList.toggle('active', mode==='table');
+    document.getElementById('commitGrid').style.display = mode==='grid' ? 'grid' : 'none';
+    document.getElementById('commitTable').style.display = mode==='table' ? 'table' : 'none';
+  }
+
+  // FAQ
+  const faqs = [
+    { q:'How are teams selected?', a:'Teams are selected through tryouts held at the end of each summer, with one team per graduation year.' },
+    { q:'What does tuition include?', a:'[CLIENT TO CONFIRM: tuition inclusions] — coaching, uniform, and tournament fees vary by program; confirm current details with your local director.' },
+    { q:'What is the playing-time philosophy?', a:'[CLIENT TO CONFIRM: playing-time policy]' },
+    { q:'How do State, Navy/National, and Regional teams relate?', a:'Regional programs feed into State teams; top State players may be selected for Navy or National select teams.' },
+    { q:'What happens after tryouts?', a:'[CLIENT TO CONFIRM: post-tryout communication timeline]' },
+  ];
+  document.getElementById('faqList').innerHTML = faqs.map((f,i) => `
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-q"><span>${f.q}</span><span class="icon">+</span></div>
+      <div class="faq-a">${f.a}</div>
+    </div>`).join('');
+
+  // Nav
+  function goTo(pageId){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    document.querySelectorAll('nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+    document.getElementById('floatCta').style.display = (pageId === 'contact') ? 'none' : 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('nav button[data-page]').forEach(btn => btn.addEventListener('click', () => goTo(btn.dataset.page)));
+</script>
+
+</body>
+</html>
